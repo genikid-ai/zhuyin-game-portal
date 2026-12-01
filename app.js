@@ -123,24 +123,16 @@
     }, 2800);
   }
 
-  function openInNewTab(url) {
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (win) {
-      try {
-        win.opener = null;
-      } catch (_err) {
-        // 跨網域忽略
-      }
-      return true;
-    }
-    return false;
+  function navigateToGame(url) {
+    window.location.assign(url);
+    return true;
   }
 
   // ---- 渲染首頁標題與卡片 ----
   function initHeader() {
     if (cfg.siteTitle && titleEl) {
       titleEl.textContent = cfg.siteTitle;
-      document.title = cfg.siteTitle + "｜童趣繪本學習首頁";
+      document.title = cfg.siteTitle;
     }
     if (cfg.siteSubtitle && subtitleEl) subtitleEl.textContent = cfg.siteSubtitle;
     if (cfg.copyrightText && copyrightEl) copyrightEl.textContent = cfg.copyrightText;
@@ -215,9 +207,7 @@
           showToast("尚未設定此遊戲網址，請於 config.js 中填寫連結。");
           return;
         }
-        if (!openInNewTab(game.url)) {
-          showToast("瀏覽器擋住了新分頁，請允許彈出視窗後再點選一次喔！");
-        }
+        setTimeout(() => navigateToGame(game.url), 90);
       });
 
       openGrid.appendChild(card);
@@ -447,27 +437,17 @@
     }, 520);
   }
 
-  function handleUnlockSuccess(targetUrl, gameSnapshot, dotCount) {
+  function handleUnlockSuccess(targetUrl, _gameSnapshot, dotCount) {
     isLockedBusy = true;
     sfxSuccess();
     renderPinDots("is-success", dotCount);
+    setFeedback("密碼正確！正在為您進入遊戲…", "success");
 
-    const opened = openInNewTab(targetUrl);
-    if (opened) {
-      setFeedback("密碼正確！正在為您開啟遊戲…", "success");
-      setTimeout(() => {
-        closePinModal();
-        showToast("已在新分頁開啟遊戲，本次密碼未儲存。");
-      }, 280);
-    } else {
-      // 若 iPad Safari 或嚴格瀏覽器攔截非同步開窗，直接提供一鍵開啟鈕
-      setFeedback("密碼正確！請點下方按鈕立即開啟遊戲", "success");
-      confirmBtn.hidden = true;
-      directLaunchLink.setAttribute("href", targetUrl);
-      directLaunchText.textContent = `驗證成功！點此開啟「${gameSnapshot.stage}｜${gameSnapshot.title}」▶`;
-      directLaunchLink.hidden = false;
-      directLaunchLink.focus();
-    }
+    // 立即清空暫存並同視窗切換至目標遊戲
+    clearPinMemory();
+    setTimeout(() => {
+      navigateToGame(targetUrl);
+    }, 220);
   }
 
   async function verifyViaCloud(gameId, pinAttempt) {
