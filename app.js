@@ -513,7 +513,11 @@
 
         confirmBtnText.textContent = "確認解鎖並開啟";
         if (result && result.ok && typeof result.url === "string" && /^https?:\/\//i.test(result.url)) {
-          handleUnlockSuccess(result.url, gameSnapshot, enteredCount);
+          // 若試算表回傳的是既有 genikid-ai.github.io 關卡網址，優先導向本站同路徑子資料夾，
+          // 確保 Android 平板 PWA 全程維持全螢幕、不彈出網址列！
+          const isKnownGithubGame = /^https:\/\/genikid-ai\.github\.io\/(language-challenge-upper|language-challenge-middle-lower|word-code-kindergarten-backup|zhuyin-game-portal)\//i.test(result.url);
+          const finalUrl = gameSnapshot.scopePath && isKnownGithubGame ? gameSnapshot.scopePath : result.url;
+          handleUnlockSuccess(finalUrl, gameSnapshot, enteredCount);
         } else {
           triggerShakeError((result && result.message) || "密碼不正確，請重新輸入", enteredCount);
         }
@@ -646,6 +650,13 @@
 
   document.addEventListener("fullscreenchange", syncFullscreenButton);
   document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+
+  // ---- 註冊輕量 Service Worker（支援 Android 平板安裝全螢幕 PWA） ----
+  if ("serviceWorker" in navigator && /^https?:/i.test(window.location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
 
   // ---- 啟動渲染 ----
   initHeader();

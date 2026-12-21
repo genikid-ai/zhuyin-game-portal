@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>結合韻大冒險・太空星際探險</title>
+  <link rel="preload" as="image" href="assets/space-bg.jpg" />
+  <link rel="preload" as="image" href="assets/mascot-bear.png" />
+  <link rel="preload" as="image" href="assets/mascot-bunny.png" />
+  <link rel="preload" as="image" href="assets/mascot-cat.png" />
+  <link rel="preload" as="image" href="assets/mascot-alien.png" />
+  <link rel="stylesheet" href="styles.css?v=portal-btn-v1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="../../manifest.webmanifest?v=portal-v6" />
+    <link rel="icon" type="image/png" href="../../assets/icon-192.png" />
+  </head>
+<body class="font-sans">
+  <!-- 全螢幕背景容器（自動等比縮放 16:9 舞台） -->
+  <div id="viewport" class="viewport">
+    <div id="stage" class="stage" role="application" aria-label="太空星際結合韻探險小遊戲">
+
+      <!-- ==================== 共用太空繪本背景 ==================== -->
+      <div class="space-bg" aria-hidden="true">
+        <img class="space-bg-img" src="assets/space-bg.jpg" alt="" decoding="async" />
+        <div class="space-bg-veil"></div>
+
+        <!-- 輕柔閃爍星點與流星 -->
+        <div class="twinkle t1">✦</div>
+        <div class="twinkle t2">★</div>
+        <div class="twinkle t3">✦</div>
+        <div class="twinkle t4">★</div>
+        <div class="twinkle t5">✦</div>
+        <div class="twinkle t6">✦</div>
+        <div class="twinkle t7">★</div>
+        <div class="twinkle t8">✦</div>
+        <div class="shooting-star ss1"></div>
+        <div class="shooting-star ss2"></div>
+      </div>
+
+      <!-- 彩帶星光 Canvas（過關慶祝，由 JS 依視窗大小動態調整） -->
+      <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+      <!-- 飛星與粒子動畫層 -->
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+      <!-- ==================== 畫面一：首頁（設定與開始） ==================== -->
+      <section id="screen-home" class="screen screen-home active" aria-label="首頁設定">
+        <!-- 左上返回整合首頁按鈕 -->
+        <a
+          class="util-btn home-portal-link"
+          href="../../"
+          title="回到語文闖關遊樂園首頁"
+        >
+          <span class="util-icon" aria-hidden="true">🎡</span>
+          <span class="util-label">遊樂園首頁</span>
+        </a>
+
+        <!-- 右上工具列 -->
+        <div class="top-utility-bar home-utility">
+          <button id="btn-font-home" class="util-btn" type="button" title="切換字體（黑體 / 標楷體）">
+            <span class="util-icon">字</span>
+            <span class="util-label font-toggle-label">黑體</span>
+          </button>
+          <button id="btn-sound-home" class="util-btn sound-toggle-btn" type="button" title="開啟或關閉音效">
+            <span class="util-icon sound-icon">🔊</span>
+            <span class="util-label sound-label">音效開</span>
+          </button>
+          <button id="btn-fullscreen-home" class="util-btn fullscreen-btn" type="button" title="切換全螢幕">
+            <span class="util-icon">⛶</span>
+            <span class="util-label">全螢幕</span>
+          </button>
+        </div>
+
+        <!-- 標題區 -->
+        <header class="home-header">
+          <div class="home-badge">🚀 結合韻 挑戰 🚀</div>
+          <h1 class="home-title">
+            <span class="title-star">⭐</span>
+            太空星際結合韻探險
+            <span class="title-star">⭐</span>
+          </h1>
+          <p class="home-subtitle">先大聲唸出結合韻，再找出正確的星球圖卡收集閃亮星星！</p>
+        </header>
+
+        <!-- 主設定卡片 -->
+        <main class="home-panel">
+          <!-- 第一區：選擇關卡模式 -->
+          <div class="setting-block">
+            <div class="setting-heading">1. 選擇探險關卡</div>
+            <div class="teacher-tip-banner" role="note">
+              <span class="teacher-tip-icon" aria-hidden="true">💡</span>
+              <span class="teacher-tip-text"><strong>教學小提醒：</strong>建議先由「學習模式」引導孩子唸出結合韻並認識圖片語詞，熟悉後再依序進行「練習」與「挑戰」關卡！</span>
+            </div>
+            <div class="mode-grid" id="mode-options" role="radiogroup" aria-label="關卡模式">
+              <button class="mode-card mode-learn selected" data-mode="learn" type="button" role="radio" aria-checked="true">
+                <div class="mode-top">
+                  <span class="mode-emoji">🌱</span>
+                  <span class="mode-name">學習模式</span>
+                  <span class="mode-chip">1 張圖</span>
+                </div>
+                <div class="mode-desc">看一張圖片，輕鬆認識結合韻語詞</div>
+              </button>
+
+              <button class="mode-card mode-practice" data-mode="practice" type="button" role="radio" aria-checked="false">
+                <div class="mode-top">
+                  <span class="mode-emoji">🚀</span>
+                  <span class="mode-name">練習模式</span>
+                  <span class="mode-chip">2 選 1</span>
+                </div>
+                <div class="mode-desc">從兩張圖片中，找出正確的圖案</div>
+              </button>
+
+              <button class="mode-card mode-challenge" data-mode="challenge" type="button" role="radio" aria-checked="false">
+                <div class="mode-top">
+                  <span class="mode-emoji">🌟</span>
+                  <span class="mode-name">挑戰模式</span>
+                  <span class="mode-chip">3 選 1</span>
+                </div>
+                <div class="mode-desc">從三張圖片中，挑戰找出正確圖案</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 第二區：結合韻範圍 + 題數 -->
+          <div class="setting-row">
+            <div class="setting-block scope-block">
+              <div class="setting-heading">2. 選擇結合韻範圍</div>
+              <div class="scope-grid" id="scope-options" role="radiogroup" aria-label="結合韻範圍">
+                <button class="scope-btn selected" data-scope="yi" type="button" role="radio" aria-checked="true">
+                  <span class="scope-zhuyin">ㄧ</span>
+                  <span class="scope-meta">27 組</span>
+                </button>
+                <button class="scope-btn" data-scope="wu" type="button" role="radio" aria-checked="false">
+                  <span class="scope-zhuyin">ㄨ</span>
+                  <span class="scope-meta">23 組</span>
+                </button>
+                <button class="scope-btn" data-scope="yu" type="button" role="radio" aria-checked="false">
+                  <span class="scope-zhuyin">ㄩ</span>
+                  <span class="scope-meta">10 組</span>
+                </button>
+                <button class="scope-btn" data-scope="all" type="button" role="radio" aria-checked="false">
+                  <span class="scope-zhuyin scope-all-text">全部</span>
+                  <span class="scope-meta">60 組</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block count-block">
+              <div class="setting-heading">3. 選擇題數</div>
+              <div class="pill-group" id="count-options" role="radiogroup" aria-label="題數選擇">
+                <button class="pill-btn selected" data-count="5" type="button" role="radio" aria-checked="true">⭐ 5 題</button>
+                <button class="pill-btn" data-count="10" type="button" role="radio" aria-checked="false">10 題</button>
+                <button class="pill-btn" data-count="15" type="button" role="radio" aria-checked="false" id="btn-count-15">15 題</button>
+                <button class="pill-btn" data-count="all" type="button" role="radio" aria-checked="false" id="btn-count-all">全部（27 題）</button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 開始按鈕與太空迎賓夥伴 -->
+        <footer class="home-footer">
+          <div class="home-mascot home-mascot-left" id="home-mascot-left" aria-hidden="true"></div>
+
+          <button id="btn-start" class="btn-start" type="button">
+            <span class="btn-start-icon">🚀</span>
+            <span>出發太空探險</span>
+            <span class="btn-start-arrow">▶</span>
+          </button>
+
+          <div class="home-mascot home-mascot-right" id="home-mascot-right" aria-hidden="true"></div>
+        </footer>
+      </section>
+
+      <!-- ==================== 畫面二：遊戲主畫面 ==================== -->
+      <section id="screen-game" class="screen screen-game" aria-label="結合韻探險畫面">
+        <!-- 頂部狀態列 -->
+        <header class="game-topbar">
+          <div class="topbar-left">
+            <button id="btn-back-home" class="home-nav-btn" type="button" title="回到首頁">
+              <span>🏠</span>
+              <span>首頁</span>
+            </button>
+            <div id="game-mode-badge" class="mode-badge badge-mode">🌱 學習模式</div>
+            <div id="game-scope-badge" class="mode-badge badge-scope">ㄧ 組</div>
+          </div>
+
+          <!-- 中央星星進度槽 -->
+          <div id="star-progress-wrap" class="star-progress-wrap" aria-live="polite"></div>
+
+          <!-- 右上工具與題數 -->
+          <div class="topbar-right">
+            <div id="progress-pill" class="progress-pill">0 / 5 顆星</div>
+            <button id="btn-font-game" class="util-btn icon-only" type="button" title="切換字體">
+              <span class="util-icon font-toggle-short">黑</span>
+            </button>
+            <button id="btn-sound-game" class="util-btn icon-only sound-toggle-btn" type="button" title="開啟或關閉音效">
+              <span class="util-icon sound-icon">🔊</span>
+            </button>
+            <button id="btn-fullscreen-game" class="util-btn icon-only fullscreen-btn" type="button" title="切換全螢幕">
+              <span class="util-icon">⛶</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 主遊戲舞台（透過 data-phase 切換「先唸結合韻」與「看圖選答案」） -->
+        <main id="game-arena" class="game-arena" data-phase="read" data-mode="learn">
+
+          <!-- ========== 階段一：先出現結合韻卡片，大聲唸出來 ========== -->
+          <div id="phase-read" class="phase-panel phase-read active">
+            <div class="read-stage-row">
+              <!-- 左側應援太空夥伴 -->
+              <div id="mascot-left" class="stage-mascot stage-mascot-left">
+                <div class="mascot-bubble" id="bubble-left">大聲唸唸看！🚀</div>
+                <div class="mascot-slot" id="mascot-left-svg"></div>
+              </div>
+
+              <!-- 中央超大結合韻卡片 -->
+              <div class="rhyme-hero-wrap">
+                <div class="phase-step-pill">STEP 1・先大聲唸出結合韻</div>
+                <button id="rhyme-card-big" class="rhyme-card-big" type="button" title="唸完後點一下出現圖片">
+                  <span class="card-spark tl">✦</span>
+                  <span class="card-spark tr">✦</span>
+                  <span class="card-spark bl">✦</span>
+                  <span class="card-spark br">✦</span>
+                  <span class="img-frame">
+                    <span class="img-loader" aria-hidden="true"></span>
+                    <img id="rhyme-img-big" class="card-img" src="" alt="結合韻卡片" decoding="async" />
+                  </span>
+                </button>
+              </div>
+
+              <!-- 右側應援太空夥伴 -->
+              <div id="mascot-right" class="stage-mascot stage-mascot-right">
+                <div class="mascot-bubble" id="bubble-right">準備好了嗎？✨</div>
+                <div class="mascot-slot" id="mascot-right-svg"></div>
+              </div>
+            </div>
+
+            <!-- 下方大按鈕（低位設計方便大白板點擊） -->
+            <div class="read-controls">
+              <button id="btn-swap-question" class="ctrl-btn btn-swap" type="button">
+                <span class="ctrl-icon">🔄</span>
+                <span class="ctrl-label">換一題</span>
+              </button>
+
+              <button id="btn-reveal-pics" class="ctrl-btn btn-reveal" type="button">
+                <span class="ctrl-icon">🪐</span>
+                <span class="ctrl-text-stack">
+                  <span class="ctrl-main">我唸完了！出現圖片</span>
+                  <span class="ctrl-sub">點卡片也可以直接出現圖片喔</span>
+                </span>
+                <span class="ctrl-arrow">▶</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ========== 階段二：左大結合韻 ＋ 右側圖片區（手機自動切換上下） ========== -->
+          <div id="phase-match" class="phase-panel phase-match">
+            <div class="match-split-stage">
+              <!-- 左欄：大張結合韻卡片 ＋ 太空夥伴陪讀 -->
+              <aside class="match-left-col">
+                <div class="match-rhyme-label">✨ 目前結合韻 ✨</div>
+                <button id="rhyme-ref-card" class="rhyme-ref-card" type="button" title="點一下放大看結合韻">
+                  <span class="card-spark tl">✦</span>
+                  <span class="card-spark tr">✦</span>
+                  <span class="card-spark bl">✦</span>
+                  <span class="card-spark br">✦</span>
+                  <span class="ref-img-wrap">
+                    <img id="rhyme-img-ref" class="ref-img" src="" alt="目前結合韻" decoding="async" />
+                  </span>
+                  <span class="ref-zoom-hint">🔍 放大</span>
+                </button>
+
+                <div class="match-mascot-mini" id="match-mascot-mini">
+                  <div class="mini-mascot-slot" id="match-mascot-svg"></div>
+                  <div class="mini-bubble" id="match-bubble">找出正確的星球圖卡！✨</div>
+                </div>
+              </aside>
+
+              <!-- 右欄：引導提示 ＋ 1 / 2 / 3 張圖片選項 ＋ 底部操作列 -->
+              <div class="match-right-col">
+                <div class="match-guide-bar">
+                  <div class="match-guide-pill" id="match-guide-pill">
+                    <span class="guide-dot"></span>
+                    <span id="match-guide-text">點一點，選出正確的圖案！</span>
+                  </div>
+                </div>
+
+                <!-- 圖片選項區（依關卡呈現 1 / 2 / 3 張圖片） -->
+                <div id="choices-grid" class="choices-grid" role="group" aria-label="圖片選項區"></div>
+
+                <!-- 底部操作列 -->
+                <div class="match-footer">
+                  <div id="match-status-hint" class="match-status-hint">✨ 仔細看圖案，點選和結合韻一樣的答案喔！</div>
+                  <button id="btn-next-question" class="ctrl-btn btn-next" type="button" hidden>
+                    <span class="ctrl-icon">⭐</span>
+                    <span id="btn-next-label" class="ctrl-main">太棒了！下一題</span>
+                    <span class="ctrl-arrow">▶</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </main>
+      </section>
+
+      <!-- ==================== 畫面三：過關頒獎畫面 ==================== -->
+      <section id="screen-victory" class="screen screen-victory" aria-label="過關慶祝畫面">
+        <div class="victory-content">
+          <div class="victory-crown" aria-hidden="true">
+            <span class="crown-star s-left">⭐</span>
+            <span class="crown-star s-center">🏆</span>
+            <span class="crown-star s-right">⭐</span>
+          </div>
+
+          <h2 id="victory-title" class="victory-title">太棒了！集滿 5 顆太空星星！</h2>
+          <p id="victory-subtitle" class="victory-subtitle">太空夥伴都為你拍拍手，任務圓滿成功！</p>
+
+          <!-- 四位太空夥伴大集合慶祝 -->
+          <div id="victory-mascots" class="victory-mascots" aria-hidden="true"></div>
+
+          <!-- 本回合複習小圖卡總覽（點擊可放大複習） -->
+          <div class="review-box">
+            <div class="review-label">✨ 這一趟一起完成的太空圖卡（點卡片可放大複習）✨</div>
+            <div id="review-grid" class="review-grid"></div>
+          </div>
+
+          <!-- 底部大按鈕 -->
+          <div class="victory-actions">
+            <button id="btn-play-again" class="victory-btn btn-again" type="button">
+              <span>🚀</span>
+              <span>再玩一次</span>
+            </button>
+            <button id="btn-victory-home" class="victory-btn btn-home" type="button">
+              <span>🏠</span>
+              <span>回首頁換關卡</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 返回首頁防誤觸確認視窗 ==================== -->
+      <div id="modal-confirm" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <div class="modal-card">
+          <div class="modal-icon">🚀</div>
+          <h3 id="modal-title" class="modal-title">要回到首頁嗎？</h3>
+          <p class="modal-desc">這趟收集的太空星星會重新計算喔！</p>
+          <div class="modal-actions">
+            <button id="btn-modal-cancel" class="modal-btn btn-cancel" type="button">繼續探險</button>
+            <button id="btn-modal-ok" class="modal-btn btn-ok" type="button">回首頁</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 圖卡放大檢視視窗（白板複習專用） ==================== -->
+      <div id="modal-zoom" class="modal-overlay" role="dialog" aria-modal="true" aria-label="圖卡放大檢視" hidden>
+        <div class="zoom-card">
+          <button id="btn-zoom-close" class="zoom-close-btn" type="button" aria-label="關閉放大視窗">✕</button>
+          <div id="zoom-content" class="zoom-content"></div>
+        </div>
+      </div>
+
+      <!-- 底部版權宣告 -->
+      <div class="site-copyright">© 傑尼爾教育文化事業集團 版權所有</div>
+
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

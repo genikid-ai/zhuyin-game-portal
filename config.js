@@ -1,8 +1,8 @@
 /* ==========================================================================
-   語文闖關遊樂園｜首頁設定檔（Google 試算表雲端即時驗證版）
-   - 自由練習區（openGames）：免密碼，點選直接同視窗開啟
-   - 語文闖關區（lockedGames）：由 Google 試算表即時驗證密碼並回傳對應網址，
-     前端完全不保存密碼或闖關連結；日後改密碼只需修改試算表 B2 儲存格即可全園生效！
+   語文闖關遊樂園｜首頁設定檔（全螢幕 PWA 同路徑＋Google 試算表雲端即時驗證版）
+   - 所有 6 款遊戲均位於本站 ./games/ 子路徑下，讓 Android 平板加入主畫面後
+     全程維持全螢幕且不顯示網址列
+   - 語文闖關區由 Google 試算表即時驗證密碼；改試算表 B2 儲存格即可全園生效
    ========================================================================== */
 window.PORTAL_CONFIG = Object.freeze({
   siteTitle: "語文闖關遊樂園",
@@ -18,14 +18,14 @@ window.PORTAL_CONFIG = Object.freeze({
   // 雲端模式自動支援 4～8 位任意純數字密碼
   pinLength: 4,
 
-  // 1. 免密碼・點選即可開啟
+  // 1. 免密碼・點選即可於同視窗無網址列開啟
   openGames: [
     {
       id: "zhuyin-symbols",
       title: "注音符號",
       subtitle: "森林小動物集星星・大聲唸出注音符號",
       tags: ["ㄅ ～ ㄦ", "37 個注音"],
-      url: "https://genikid-ai.github.io/zhuyin-forest-stars/",
+      url: "./games/zhuyin/",
       bgImage: "assets/bg-zhuyin.jpg",
       mascotImage: "assets/mascot-zhuyin.png",
       themeClass: "theme-forest",
@@ -40,7 +40,7 @@ window.PORTAL_CONFIG = Object.freeze({
       title: "結合韻",
       subtitle: "太空星際探險・學習、練習與挑戰三模式",
       tags: ["22 個結合韻", "星球大冒險"],
-      url: "https://genikid-ai.github.io/zhuyin-compound-space/",
+      url: "./games/rhyme/",
       bgImage: "assets/bg-rhyme.jpg",
       mascotImage: "assets/mascot-rhyme.png",
       themeClass: "theme-space",
@@ -52,13 +52,14 @@ window.PORTAL_CONFIG = Object.freeze({
     }
   ],
 
-  // 2. 需要密碼・點選開啟（由私人 Google 試算表即時驗證並回傳連結）
+  // 2. 需要密碼・由私人 Google 試算表即時驗證通過後進入同路徑全螢幕關卡
   lockedGames: [
     {
       id: "middle-upper",
       stage: "中上",
       title: "語詞配對",
       themeLabel: "小兔子陽光草原",
+      scopePath: "./games/middle-upper/",
       bgImage: "assets/bg-meadow.jpg",
       mascotImage: "assets/mascot-bunny.png",
       stageColor: "#42a868",
@@ -73,6 +74,7 @@ window.PORTAL_CONFIG = Object.freeze({
       stage: "中下",
       title: "語詞配對",
       themeLabel: "小熊飛行員雲朵冒險",
+      scopePath: "./games/middle-lower/",
       bgImage: "assets/bg-sky.jpg",
       mascotImage: "assets/mascot-bear.png",
       stageColor: "#3b95d9",
@@ -87,6 +89,7 @@ window.PORTAL_CONFIG = Object.freeze({
       stage: "大上",
       title: "韻詞尋寶",
       themeLabel: "小松鼠陽光藏寶島",
+      scopePath: "./games/senior-upper/",
       bgImage: "assets/bg-island.jpg",
       mascotImage: "assets/mascot-squirrel.png",
       stageColor: "#e6842c",
@@ -101,6 +104,7 @@ window.PORTAL_CONFIG = Object.freeze({
       stage: "大下",
       title: "文字密碼",
       themeLabel: "小貓頭鷹夢幻星光站",
+      scopePath: "./games/senior-lower/",
       bgImage: "assets/bg-starry.jpg",
       mascotImage: "assets/mascot-owl.png",
       stageColor: "#7862d4",
