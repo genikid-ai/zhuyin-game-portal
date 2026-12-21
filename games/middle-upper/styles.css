@@ -1022,3 +1022,8 @@ th { background: #e7f6ea; color: var(--leaf-dark); font-weight: 800; }
   .review-banner { flex-direction: column; border-radius: 24px; padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 平板安裝為全螢幕 App 開啟時自動隱藏全螢幕切換鈕（電腦瀏覽器仍保留） */
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  .fullscreen-toggle { display: none !important; }
+}

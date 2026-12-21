@@ -2377,3 +2377,8 @@ body.font-kai button {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* 平板安裝為全螢幕 App 開啟時自動隱藏全螢幕切換鈕（電腦瀏覽器仍保留） */
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  .fullscreen-btn { display: none !important; }
+}
