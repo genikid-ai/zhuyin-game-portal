@@ -1065,3 +1065,5 @@ button {
     height: clamp(44px, 5.8vh, 58px);
   }
 }
+/* 防止首頁誤觸下拉重新整理（保留正常返回與關閉行為） */
+html, body { overscroll-behavior-y: none; }

@@ -1748,3 +1748,5 @@ body.font-kai .review-chip {
     padding-bottom: calc(clamp(38px, 6vh, 64px) + env(safe-area-inset-bottom, 0px));
   }
 }
+/* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
+html, body { overscroll-behavior: none; }

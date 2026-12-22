@@ -2432,3 +2432,5 @@ body.font-kai button {
     padding-bottom: calc(clamp(44px, 6.8vh, 72px) + env(safe-area-inset-bottom, 0px));
   }
 }
+/* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
+html, body { overscroll-behavior: none; }

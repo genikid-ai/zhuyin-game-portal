@@ -611,3 +611,5 @@ td input[type="number"] {
     padding-bottom: 4px;
   }
 }
+/* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
+html, body { overscroll-behavior: none; }

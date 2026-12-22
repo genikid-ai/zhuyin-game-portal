@@ -655,3 +655,5 @@ td .mark { font-weight: 800; color: #2c8750; }
     padding-bottom: 4px;
   }
 }
+/* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
+html, body { overscroll-behavior: none; }

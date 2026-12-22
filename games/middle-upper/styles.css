@@ -1075,3 +1075,5 @@ th { background: #e7f6ea; color: var(--leaf-dark); font-weight: 800; }
     padding-bottom: 4px;
   }
 }
+/* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
+html, body { overscroll-behavior: none; }

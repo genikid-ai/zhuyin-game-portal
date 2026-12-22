@@ -1,7 +1,8 @@
 /* ==========================================================================
-   語文闖關｜最高安全雲端一次性通行碼防護罩（portal-guard.js）
+   語文闖關｜最高安全雲端一次性通行碼防護罩 ＋ 平板防側滑返回保護（portal-guard.js）
    - 防止直接貼網址、存書籤、開新分頁或換裝置繞過《語文闖關遊樂園》密碼
    - 僅在 Google Apps Script 驗票通過（並立刻作廢通行碼）後，才載入遊戲主程式
+   - 遊戲載入後自動啟用平板防側滑返回保護，避免闖關中誤觸退出重輸密碼
    - 全程不寫入 localStorage / sessionStorage / cookie，密碼與通行碼零留存
    ========================================================================== */
 (function () {
@@ -15,7 +16,78 @@
   var portalUrl = scriptEl.getAttribute("data-portal-url") || "https://genikid-ai.github.io/zhuyin-game-portal/";
   var appSrc = scriptEl.getAttribute("data-app-src") || "app.js";
 
+  function enableBackSwipeGuard() {
+    if (window.__GAME_BACK_SWIPE_GUARD_ACTIVE__) return;
+    window.__GAME_BACK_SWIPE_GUARD_ACTIVE__ = true;
+
+    var leavingIntentionally = false;
+    var toastTimer = null;
+    var toastEl = null;
+
+    function showGuardToast(message) {
+      if (!document.body) return;
+      if (!toastEl) {
+        toastEl = document.createElement("div");
+        toastEl.id = "back-swipe-guard-toast";
+        toastEl.setAttribute("role", "status");
+        toastEl.setAttribute("aria-live", "polite");
+        toastEl.style.cssText =
+          "position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:100000;" +
+          "padding:10px 20px;border-radius:999px;background:rgba(36,64,48,0.92);color:#fffef6;" +
+          "border:2px solid rgba(255,232,163,0.75);box-shadow:0 8px 22px rgba(0,0,0,0.24);" +
+          "font-family:'Chiron GoRound TC','Noto Sans TC','Microsoft JhengHei',sans-serif;" +
+          "font-size:clamp(0.86rem,1.25vw,1.02rem);font-weight:800;letter-spacing:0.03em;" +
+          "white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;" +
+          "pointer-events:none;opacity:0;transition:opacity 0.2s ease,transform 0.2s ease;";
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = message;
+      requestAnimationFrame(function () {
+        toastEl.style.opacity = "1";
+        toastEl.style.transform = "translateX(-50%) translateY(0)";
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        if (toastEl) {
+          toastEl.style.opacity = "0";
+          toastEl.style.transform = "translateX(-50%) translateY(-16px)";
+        }
+      }, 2300);
+    }
+
+    function pushSentinel() {
+      if (!window.history || typeof window.history.pushState !== "function") return;
+      try {
+        window.history.pushState({ gameBackGuard: Date.now() }, "", window.location.href);
+      } catch (_err) {}
+    }
+
+    try {
+      window.history.replaceState({ gameBackGuardBase: true }, "", window.location.href);
+      pushSentinel();
+      pushSentinel();
+    } catch (_err) {}
+
+    var rearmOnce = function () {
+      if (!leavingIntentionally) pushSentinel();
+    };
+    document.addEventListener("pointerdown", rearmOnce, { once: true, capture: true, passive: true });
+    document.addEventListener("touchstart", rearmOnce, { once: true, capture: true, passive: true });
+
+    document.addEventListener("click", function (ev) {
+      var link = ev.target && ev.target.closest ? ev.target.closest(".portal-home-link, .home-portal-link") : null;
+      if (link) leavingIntentionally = true;
+    }, true);
+
+    window.addEventListener("popstate", function () {
+      if (leavingIntentionally) return;
+      pushSentinel();
+      showGuardToast("🔒 闖關防誤觸保護中：要離開請點左上角「🎡 遊樂園首頁」");
+    });
+  }
+
   function loadGameScript(onDone) {
+    enableBackSwipeGuard();
     var s = document.createElement("script");
     s.src = appSrc;
     s.onload = function () {
@@ -81,15 +153,12 @@
     }
   }
 
-  // 解析網址雜湊中的一次性通行碼並立刻從網址列清除
   function extractAndScrubTicket() {
     var rawHash = String(window.location.hash || "");
     if (window.history && typeof window.history.replaceState === "function") {
       try {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      } catch (_err) {
-        // 忽略瀏覽器限制
-      }
+      } catch (_err) {}
     }
     var match = rawHash.match(/(?:^#|&)pass=([^&]+)/);
     if (!match || !match[1]) return "";
