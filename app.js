@@ -513,10 +513,16 @@
 
         confirmBtnText.textContent = "確認解鎖並開啟";
         if (result && result.ok && typeof result.url === "string" && /^https?:\/\//i.test(result.url)) {
+          if (!result.ticket) {
+            triggerShakeError("雲端後台尚未升級一次性通行碼，請先至 Apps Script 更新部署新版 Code.gs", enteredCount);
+            return;
+          }
           // 若試算表回傳的是既有 genikid-ai.github.io 關卡網址，優先導向本站同路徑子資料夾，
           // 確保 Android 平板 PWA 全程維持全螢幕、不彈出網址列！
           const isKnownGithubGame = /^https:\/\/genikid-ai\.github\.io\/(language-challenge-upper|language-challenge-middle-lower|word-code-kindergarten-backup|zhuyin-game-portal)\//i.test(result.url);
-          const finalUrl = gameSnapshot.scopePath && isKnownGithubGame ? gameSnapshot.scopePath : result.url;
+          const baseTarget = gameSnapshot.scopePath && isKnownGithubGame ? gameSnapshot.scopePath : result.url;
+          const cleanTarget = baseTarget.split("#")[0];
+          const finalUrl = cleanTarget + "#pass=" + encodeURIComponent(String(result.ticket));
           handleUnlockSuccess(finalUrl, gameSnapshot, enteredCount);
         } else {
           triggerShakeError((result && result.message) || "密碼不正確，請重新輸入", enteredCount);
