@@ -1707,3 +1707,44 @@ body.font-kai .review-chip {
 @media (display-mode: fullscreen), (display-mode: standalone) {
   .fullscreen-btn { display: none !important; }
 }
+
+/* ==================== 平板全螢幕下方按鈕上移與安全邊界 ==================== */
+.screen-home {
+  padding-bottom: calc(clamp(28px, 4.8vh, 52px) + env(safe-area-inset-bottom, 0px));
+}
+.home-footer {
+  padding-bottom: clamp(10px, 1.8vh, 22px);
+}
+.game-controls {
+  padding-bottom: calc(clamp(32px, 5.4vh, 58px) + env(safe-area-inset-bottom, 0px));
+}
+.screen-victory {
+  padding-bottom: calc(clamp(30px, 5vh, 54px) + env(safe-area-inset-bottom, 0px));
+}
+.site-copyright {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+@media (display-mode: fullscreen), (display-mode: standalone), (max-height: 860px) {
+  .screen-home {
+    padding-top: clamp(10px, 1.6vh, 20px);
+    padding-bottom: calc(clamp(36px, 6vh, 64px) + env(safe-area-inset-bottom, 0px));
+    gap: clamp(6px, 1vh, 14px);
+  }
+  .home-animal {
+    width: clamp(84px, min(11vw, 15vh), 146px);
+    height: clamp(84px, min(11vw, 15vh), 146px);
+  }
+  .btn-start {
+    padding: clamp(10px, 1.6vh, 18px) clamp(26px, 4vw, 56px);
+  }
+  .game-controls {
+    padding-bottom: calc(clamp(40px, 6.4vh, 68px) + env(safe-area-inset-bottom, 0px));
+  }
+  .btn-retry,
+  .btn-correct {
+    min-height: clamp(60px, 9vh, 88px);
+  }
+  .screen-victory {
+    padding-bottom: calc(clamp(38px, 6vh, 64px) + env(safe-area-inset-bottom, 0px));
+  }
+}

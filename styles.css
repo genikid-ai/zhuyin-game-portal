@@ -1035,3 +1035,33 @@ button {
 @media (display-mode: fullscreen), (display-mode: standalone) {
   #btn-fullscreen { display: none !important; }
 }
+
+/* ==================== 平板全螢幕下方按鈕上移與安全邊界 ==================== */
+.portal-stage {
+  padding-bottom: calc(clamp(32px, 5vh, 54px) + env(safe-area-inset-bottom, 0px));
+}
+.pin-dialog {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+@media (display-mode: fullscreen), (display-mode: standalone), (max-height: 860px) {
+  .portal-stage {
+    padding-top: clamp(10px, 1.6vh, 20px);
+    padding-bottom: calc(clamp(40px, 6vh, 64px) + env(safe-area-inset-bottom, 0px));
+  }
+  .portal-container {
+    gap: clamp(10px, 1.5vh, 18px);
+  }
+  .portal-section {
+    padding: clamp(10px, 1.4vh, 18px) clamp(14px, 1.8vw, 24px) clamp(12px, 1.6vh, 20px);
+  }
+  .game-card--open {
+    min-height: clamp(124px, 15.5vh, 170px);
+  }
+  .game-card--locked {
+    min-height: clamp(188px, 24vh, 246px);
+  }
+  .key-btn {
+    height: clamp(44px, 5.8vh, 58px);
+  }
+}
