@@ -68,11 +68,19 @@
       pushSentinel();
     } catch (_err) {}
 
-    var rearmOnce = function () {
-      if (!leavingIntentionally) pushSentinel();
+    var needsUserRearm = true;
+    var rearmOnInteraction = function (ev) {
+      if (leavingIntentionally || !needsUserRearm) return;
+      var link = ev && ev.target && ev.target.closest ? ev.target.closest(".portal-home-link, .home-portal-link") : null;
+      if (link) {
+        leavingIntentionally = true;
+        return;
+      }
+      needsUserRearm = false;
+      pushSentinel();
     };
-    document.addEventListener("pointerdown", rearmOnce, { once: true, capture: true, passive: true });
-    document.addEventListener("touchstart", rearmOnce, { once: true, capture: true, passive: true });
+    document.addEventListener("pointerdown", rearmOnInteraction, { capture: true, passive: true });
+    document.addEventListener("touchstart", rearmOnInteraction, { capture: true, passive: true });
 
     document.addEventListener("click", function (ev) {
       var link = ev.target && ev.target.closest ? ev.target.closest(".portal-home-link, .home-portal-link") : null;
@@ -81,8 +89,9 @@
 
     window.addEventListener("popstate", function () {
       if (leavingIntentionally) return;
+      needsUserRearm = true;
       pushSentinel();
-      showGuardToast("🔒 闖關防誤觸保護中：要離開請點左上角「🎡 遊樂園首頁」");
+      showGuardToast("🔒 闖關防誤觸保護中：請點畫面繼續遊戲（回大廳請點左上角）");
     });
   }
 

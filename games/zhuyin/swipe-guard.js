@@ -66,14 +66,21 @@
 
   armGuard();
 
-  // 首次使用者觸控後再補壓一層具使用者互動資格的紀錄，確保 Chrome 完整攔截側滑返回
-  var rearmOnce = function () {
-    if (!leavingIntentionally) {
-      pushSentinel();
+  // 每次觸控畫面（例如點圖卡）後若尚未補鎖，便在使用者互動內重新壓入一層有效紀錄，
+  // 避免 Chrome 在第一次攔截後將後續紀錄視為無互動而跳過
+  var needsUserRearm = true;
+  var rearmOnInteraction = function (ev) {
+    if (leavingIntentionally || !needsUserRearm) return;
+    var link = ev && ev.target && ev.target.closest ? ev.target.closest(".portal-home-link, .home-portal-link") : null;
+    if (link) {
+      leavingIntentionally = true;
+      return;
     }
+    needsUserRearm = false;
+    pushSentinel();
   };
-  document.addEventListener("pointerdown", rearmOnce, { once: true, capture: true, passive: true });
-  document.addEventListener("touchstart", rearmOnce, { once: true, capture: true, passive: true });
+  document.addEventListener("pointerdown", rearmOnInteraction, { capture: true, passive: true });
+  document.addEventListener("touchstart", rearmOnInteraction, { capture: true, passive: true });
 
   // 允許點擊「🎡 遊樂園首頁」正常跳轉
   document.addEventListener("click", function (ev) {
@@ -85,7 +92,8 @@
 
   window.addEventListener("popstate", function () {
     if (leavingIntentionally) return;
+    needsUserRearm = true;
     pushSentinel();
-    showGuardToast("🔒 防誤觸保護中：要回總首頁請點左上角「🎡 遊樂園首頁」");
+    showGuardToast("🔒 防誤觸保護中：請點畫面繼續遊戲（回大廳請點左上角）");
   });
 })();
