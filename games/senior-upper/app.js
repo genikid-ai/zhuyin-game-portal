@@ -410,7 +410,7 @@ async function save(){state.screen='saving';state.saving=true;state.error='';ren
 async function remove(recordId){const record=state.records.find(r=>r.recordId===recordId);if(!record)return;if(!confirm(`確定刪除 ${record.seat} 號的有效成績嗎？舊紀錄會保留，座號可以重新闖關。`))return;try{await api('softDelete',{gameCode:GAME_CODE,version:VERSION,...identity(),seat:record.seat,recordId});await syncClass();state.notice=`${record.seat} 號成績已刪除，該座號可重新闖關。`;state.screen='report';render()}catch(e){state.notice=e.message;render()}}
 function backStage(){clearAdvance();if(state.stage==='picture'){state.solved=false;state.stage='word'}else if(state.stage==='word')state.stage='rhyme';render()}
 function backQuestion(){clearAdvance();if(state.index===0)return;state.index--;state.stage='picture';state.solved=false;render()}
-function backToSeats(){const started=state.index>0||state.stage!=='rhyme'||state.marks.some(m=>m.rhyme||m.word);if(started&&!confirm('確定要返回重選座號嗎？目前尚未完成的闖關進度不會儲存。'))return;clearAdvance();state.screen='home';state.seat=null;state.questions=[];state.marks=[];state.options=[];state.index=0;state.stage='rhyme';state.solved=false;state.sessionId='';state.notice='';render()}
+function backToSeats(){clearAdvance();state.screen='home';state.seat=null;state.questions=[];state.marks=[];state.options=[];state.index=0;state.stage='rhyme';state.solved=false;state.sessionId='';state.notice='';render()}
 function goHome(){clearAdvance();state.screen='home';state.seat=null;state.notice='';syncClass()}
 function bind(){
   if(state.screen==='home'){
