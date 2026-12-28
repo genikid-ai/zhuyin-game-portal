@@ -159,6 +159,96 @@ button {
   to { transform: rotate(360deg); }
 }
 
+.util-btn--exit {
+  border-color: #f3b8aa;
+  color: #9f3522;
+  background: rgba(255, 249, 246, 0.96);
+  box-shadow: 0 4px 0 #e49d8d, 0 8px 18px rgba(159, 53, 34, 0.14);
+}
+
+.util-btn--exit:hover,
+.util-btn--exit:focus-visible {
+  background: #fff0ec;
+  outline-color: #ee6f57;
+}
+
+.util-btn--exit:active {
+  box-shadow: 0 2px 0 #e49d8d;
+}
+
+/* ==================== 退出離開畫面 ==================== */
+.exit-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(180deg, #fffdf4 0%, #eaf7ee 100%);
+}
+
+.exit-backdrop[hidden] {
+  display: none;
+}
+
+.exit-card {
+  width: min(500px, 100%);
+  padding: clamp(26px, 4vh, 38px) clamp(22px, 3vw, 34px);
+  border-radius: 30px;
+  background: rgba(255, 254, 248, 0.98);
+  border: 4px solid #c3e4cb;
+  box-shadow: 0 10px 0 #a9d5b4, 0 22px 44px rgba(36, 78, 52, 0.16);
+  text-align: center;
+}
+
+.exit-emoji {
+  font-size: 3.1rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.exit-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  color: #244a34;
+}
+
+.exit-desc {
+  margin: 0 0 22px;
+  font-size: clamp(0.92rem, 1.15vw, 1.06rem);
+  font-weight: 700;
+  line-height: 1.75;
+  color: #516b5b;
+}
+
+.btn-exit-return {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 3px solid #bce8c7;
+  background: linear-gradient(180deg, #52bc78 0%, #2d8f51 100%);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #1e6639, 0 10px 20px rgba(30, 102, 57, 0.22);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-exit-return:hover {
+  transform: translateY(-2px);
+}
+
+.btn-exit-return:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1e6639;
+}
+
 /* ==================== 主容器與標題 ==================== */
 .portal-container {
   position: relative;

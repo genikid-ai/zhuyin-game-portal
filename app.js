@@ -37,6 +37,9 @@
   const refreshBtn = document.getElementById("btn-refresh");
   const soundBtn = document.getElementById("btn-sound");
   const fullscreenBtn = document.getElementById("btn-fullscreen");
+  const exitBtn = document.getElementById("btn-exit");
+  const exitScreen = document.getElementById("exit-screen");
+  const exitReturnBtn = document.getElementById("btn-exit-return");
 
   const modalEl = document.getElementById("pin-modal");
   const dialogEl = document.getElementById("pin-dialog");
@@ -708,6 +711,41 @@
 
   document.addEventListener("fullscreenchange", syncFullscreenButton);
   document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+
+  // 右上退出鈕（先退出全螢幕並嘗試關閉視窗；若遭瀏覽器安全限制，切換至乾淨離開引導畫面）
+  if (exitBtn) {
+    exitBtn.addEventListener("click", () => {
+      sfxTap();
+      clearPinMemory();
+      if (!modalEl.hidden) closePinModal();
+
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        try {
+          (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+        } catch (_err) {}
+      }
+
+      try {
+        window.close();
+      } catch (_err) {}
+
+      // 若系統／瀏覽器不允許腳本直接關閉分頁或 WebAPK，顯示乾淨的結束使用畫面
+      setTimeout(() => {
+        if (exitScreen) {
+          exitScreen.hidden = false;
+          exitScreen.setAttribute("aria-hidden", "false");
+        }
+      }, 180);
+    });
+  }
+
+  if (exitReturnBtn && exitScreen) {
+    exitReturnBtn.addEventListener("click", () => {
+      sfxTap();
+      exitScreen.hidden = true;
+      exitScreen.setAttribute("aria-hidden", "true");
+    });
+  }
 
   // ---- 註冊輕量 Service Worker（支援 Android 平板安裝全螢幕 PWA） ----
   if ("serviceWorker" in navigator && /^https?:/i.test(window.location.protocol)) {
