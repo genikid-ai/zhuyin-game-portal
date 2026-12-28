@@ -97,3 +97,19 @@
     showGuardToast("🔒 防誤觸保護中：請點畫面繼續遊戲（回大廳請點左上角）");
   });
 })();
+/* 禁止平板長按圖片／連結跳出下載與複製功能列，以及圖片拖曳 */
+(function () {
+  "use strict";
+  if (window.__ANTI_LONGPRESS_MENU_ACTIVE__) return;
+  window.__ANTI_LONGPRESS_MENU_ACTIVE__ = true;
+  document.addEventListener("contextmenu", function (ev) {
+    var tag = ev.target && ev.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    ev.preventDefault();
+  }, true);
+  document.addEventListener("dragstart", function (ev) {
+    if (ev.target && (ev.target.tagName === "IMG" || ev.target.tagName === "A")) {
+      ev.preventDefault();
+    }
+  }, true);
+})();

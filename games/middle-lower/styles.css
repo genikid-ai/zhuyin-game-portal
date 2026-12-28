@@ -946,3 +946,18 @@ th { background: #e5f3ff; color: var(--sky-dark); font-weight: 800; }
 }
 /* 防止平板邊緣側滑翻頁與下拉重新整理中斷遊戲 */
 html, body { overscroll-behavior: none; }
+
+/* ==================== 禁止平板長按圖片跳出下載功能列與拖曳 ==================== */
+html, body, img, button, a {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+input, select, textarea {
+  -webkit-user-select: auto;
+  user-select: auto;
+}

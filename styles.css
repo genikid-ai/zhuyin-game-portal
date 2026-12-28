@@ -1080,3 +1080,18 @@ button {
 }
 /* 防止首頁誤觸下拉重新整理（保留正常返回與關閉行為） */
 html, body { overscroll-behavior-y: none; }
+
+/* ==================== 禁止平板長按圖片跳出下載功能列與拖曳 ==================== */
+html, body, img, button, a {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+input, select, textarea {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
