@@ -203,7 +203,8 @@
     modeBtns: document.querySelectorAll("#mode-options .mode-card"),
     scopeBtns: document.querySelectorAll("#scope-options .scope-btn"),
     countBtns: document.querySelectorAll("#count-options .pill-btn"),
-    btnCount15: document.getElementById("btn-count-15"),
+    settingRow: document.getElementById("setting-row"),
+    countBlock: document.getElementById("count-block"),
     btnCountAll: document.getElementById("btn-count-all"),
     btnStart: document.getElementById("btn-start"),
     homeMascotLeft: document.getElementById("home-mascot-left"),
@@ -364,14 +365,6 @@
   function updateCountOptions() {
     const poolSize = DATA.GROUPS[state.scope].items.length;
     el.btnCountAll.textContent = `全部（${poolSize} 題）`;
-
-    // 若範圍只有 10 題（如 ㄩ 組），隱藏 15 題避免困惑
-    const hide15 = poolSize <= 15;
-    el.btnCount15.hidden = hide15;
-
-    if (hide15 && state.countChoice === "15") {
-      selectCount("all");
-    }
   }
 
   function selectMode(modeKey) {
@@ -381,6 +374,11 @@
       btn.classList.toggle("selected", active);
       btn.setAttribute("aria-checked", String(active));
     });
+
+    // 學習模式不顯示「選擇題數」，改為該範圍全部卡片隨機出現
+    const isLearn = modeKey === "learn";
+    if (el.countBlock) el.countBlock.hidden = isLearn;
+    if (el.settingRow) el.settingRow.classList.toggle("is-learn-mode", isLearn);
   }
 
   function selectScope(scopeKey) {
@@ -509,7 +507,7 @@
     SoundFX.playReveal();
 
     const pool = shuffle(DATA.GROUPS[state.scope].items);
-    const targetCount = state.countChoice === "all"
+    const targetCount = (state.mode === "learn" || state.countChoice === "all")
       ? pool.length
       : Math.min(Number(state.countChoice), pool.length);
 
@@ -1050,6 +1048,7 @@
   /* ==================== 18. 初始啟動 ==================== */
   el.homeMascotLeft.innerHTML = renderMascot("astroBear");
   el.homeMascotRight.innerHTML = renderMascot("astroBunny");
+  selectMode(state.mode);
   updateCountOptions();
   syncCanvasSize();
 })();

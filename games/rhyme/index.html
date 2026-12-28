@@ -9,12 +9,12 @@
   <link rel="preload" as="image" href="assets/mascot-bunny.png" />
   <link rel="preload" as="image" href="assets/mascot-cat.png" />
   <link rel="preload" as="image" href="assets/mascot-alien.png" />
-  <link rel="stylesheet" href="styles.css?v=swipe-v1" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="manifest" href="../../manifest.webmanifest?v=portal-v6" />
-    <link rel="icon" type="image/png" href="../../assets/icon-192.png" />
-  </head>
+  <link rel="stylesheet" href="styles.css?v=20261228-1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="../../manifest.webmanifest?v=portal-v6" />
+  <link rel="icon" type="image/png" href="../../assets/icon-192.png" />
+</head>
 <body class="font-sans">
   <!-- 全螢幕背景容器（自動等比縮放 16:9 舞台） -->
   <div id="viewport" class="viewport">
@@ -122,8 +122,8 @@
             </div>
           </div>
 
-          <!-- 第二區：結合韻範圍 + 題數 -->
-          <div class="setting-row">
+          <!-- 第二區：結合韻範圍 + 題數（學習模式自動隱藏題數） -->
+          <div id="setting-row" class="setting-row is-learn-mode">
             <div class="setting-block scope-block">
               <div class="setting-heading">2. 選擇結合韻範圍</div>
               <div class="scope-grid" id="scope-options" role="radiogroup" aria-label="結合韻範圍">
@@ -146,12 +146,11 @@
               </div>
             </div>
 
-            <div class="setting-block count-block">
+            <div id="count-block" class="setting-block count-block" hidden>
               <div class="setting-heading">3. 選擇題數</div>
               <div class="pill-group" id="count-options" role="radiogroup" aria-label="題數選擇">
                 <button class="pill-btn selected" data-count="5" type="button" role="radio" aria-checked="true">⭐ 5 題</button>
                 <button class="pill-btn" data-count="10" type="button" role="radio" aria-checked="false">10 題</button>
-                <button class="pill-btn" data-count="15" type="button" role="radio" aria-checked="false" id="btn-count-15">15 題</button>
                 <button class="pill-btn" data-count="all" type="button" role="radio" aria-checked="false" id="btn-count-all">全部（27 題）</button>
               </div>
             </div>
@@ -368,8 +367,8 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=20261228-1"></script>
+  <script src="app.js?v=20261228-1"></script>
   <script src="swipe-guard.js?v=swipe-v2"></script>
 </body>
 </html>
