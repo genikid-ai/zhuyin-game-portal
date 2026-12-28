@@ -146,6 +146,19 @@ button {
   transform: rotate(180deg);
 }
 
+.refresh-icon {
+  display: inline-block;
+  transition: transform 0.35s ease;
+}
+
+.util-btn.is-spinning .refresh-icon {
+  animation: spin-refresh 0.7s linear infinite;
+}
+
+@keyframes spin-refresh {
+  to { transform: rotate(360deg); }
+}
+
 /* ==================== 主容器與標題 ==================== */
 .portal-container {
   position: relative;

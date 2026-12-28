@@ -20,7 +20,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap"
     />
-    <link rel="stylesheet" href="styles.css?v=portal-v10" />
+    <link rel="stylesheet" href="styles.css?v=portal-v11" />
   </head>
   <body>
     <div class="portal-stage">
@@ -33,8 +33,18 @@
         <span class="sparkle sp-5">✦</span>
       </div>
 
-      <!-- 右上角工具列（音效開關 + 全螢幕） -->
+      <!-- 右上角工具列（重新整理 + 音效開關 + 全螢幕） -->
       <div class="utility-bar" aria-label="畫面控制工具">
+        <button
+          id="btn-refresh"
+          class="util-btn"
+          type="button"
+          title="重新整理並載入最新版本"
+          aria-label="重新整理並載入最新版本"
+        >
+          <span class="util-icon refresh-icon" aria-hidden="true">🔄</span>
+          <span class="util-text">重新整理</span>
+        </button>
         <button
           id="btn-sound"
           class="util-btn"
@@ -182,8 +192,8 @@
     <!-- 柔和提示氣泡 -->
     <div id="portal-toast" class="portal-toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="crypto-vault.js?v=portal-v8"></script>
-    <script src="config.js?v=portal-v8"></script>
-    <script src="app.js?v=portal-v8"></script>
+    <script src="crypto-vault.js?v=portal-v11"></script>
+    <script src="config.js?v=portal-v11"></script>
+    <script src="app.js?v=portal-v11"></script>
   </body>
 </html>

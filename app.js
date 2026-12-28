@@ -34,6 +34,7 @@
   const openGrid = document.getElementById("open-games-grid");
   const lockedGrid = document.getElementById("locked-games-grid");
 
+  const refreshBtn = document.getElementById("btn-refresh");
   const soundBtn = document.getElementById("btn-sound");
   const fullscreenBtn = document.getElementById("btn-fullscreen");
 
@@ -626,6 +627,57 @@
     }
   });
   window.addEventListener("pagehide", clearPinMemory);
+
+  // 清理強制重新整理用的暫時參數，保持網址乾淨
+  if (window.location.search && /[?&]_r=\d+/.test(window.location.search)) {
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch (_err) {
+      // 忽略瀏覽器限制
+    }
+  }
+
+  // 右上重新整理鈕（強制向伺服器重新抓取最新版本）
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      if (refreshBtn.disabled) return;
+      sfxTap();
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add("is-spinning");
+      const label = refreshBtn.querySelector(".util-text");
+      if (label) label.textContent = "更新中…";
+
+      const doReload = () => {
+        if (/^https?:/i.test(window.location.protocol)) {
+          window.location.replace(window.location.pathname + "?_r=" + Date.now());
+        } else {
+          window.location.reload();
+        }
+      };
+
+      const tasks = [];
+      if ("caches" in window && window.caches && typeof window.caches.keys === "function") {
+        tasks.push(
+          window.caches
+            .keys()
+            .then((keys) => Promise.all(keys.map((k) => window.caches.delete(k))))
+            .catch(() => {})
+        );
+      }
+      if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+        tasks.push(
+          navigator.serviceWorker
+            .getRegistrations()
+            .then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {}))))
+            .catch(() => {})
+        );
+      }
+
+      Promise.all(tasks).finally(() => {
+        setTimeout(doReload, 160);
+      });
+    });
+  }
 
   // 右上音效鈕
   soundBtn.addEventListener("click", () => {
